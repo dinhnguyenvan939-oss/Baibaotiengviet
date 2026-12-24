@@ -1,0 +1,11 @@
+-- Ensure all user-facing text columns preserve Vietnamese Unicode.
+ALTER TABLE documents ALTER COLUMN title NVARCHAR(500) NOT NULL;
+ALTER TABLE documents ALTER COLUMN authors NVARCHAR(1000) NULL;
+ALTER TABLE documents ALTER COLUMN source_url NVARCHAR(2048) NULL;
+ALTER TABLE documents ALTER COLUMN doi NVARCHAR(255) NULL;
+ALTER TABLE documents ALTER COLUMN file_name NVARCHAR(255) NULL;
+ALTER TABLE document_chunks ALTER COLUMN text NVARCHAR(MAX) NOT NULL;
+ALTER TABLE document_chunks ALTER COLUMN embedding_json NVARCHAR(MAX) NULL;
+ALTER TABLE search_queries ALTER COLUMN query_text NVARCHAR(2000) NOT NULL;
+ALTER TABLE analyses ALTER COLUMN model_name NVARCHAR(200) NOT NULL;
+ALTER TABLE analyses ALTER COLUMN result_json NVARCHAR(MAX) NOT NULL;

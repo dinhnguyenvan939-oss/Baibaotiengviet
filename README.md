@@ -1,34 +1,31 @@
-# Hệ thống tóm tắt tin tức tiếng Việt bằng AI
+# Papertrail — Trợ lý nghiên cứu bài báo khoa học
 
-Đồ án thử nghiệm mô hình ViT5 đã huấn luyện sẵn để tạo bản tóm tắt tin tức tiếng Việt. Giai đoạn hiện tại tập trung vào notebook Google Colab: nhập văn bản, đếm token, chia bài dài thành đoạn, tóm tắt từng đoạn và tổng hợp kết quả.
+Papertrail là MVP hỗ trợ lưu metadata và nội dung bài báo, tìm tài liệu liên quan, xem nội dung theo trang và lưu phân tích Qwen. Backend dùng FastAPI, SQLAlchemy và SQL Server; BGE-M3/Qwen chạy trong Google Colab qua HTTPS tunnel.
 
-## Trạng thái
+## Bắt đầu
 
-- Đã thử nghiệm mô hình `NishiKyen/vit5-vietnamese-news` trên Google Colab.
-- Đã thử quy trình với các bài ngắn và dài bằng văn bản nhập thủ công.
-- Đầu ra có thể sai tên riêng, sai ý, bỏ sót hoặc thêm thông tin; cần đối chiếu với bài gốc.
-- Chưa triển khai website, API, nhập URL tự động, đọc PDF hoặc cơ sở dữ liệu.
+Hướng dẫn cài đặt đầy đủ cho Windows, SQL Server, Colab và các lỗi thường gặp nằm tại [`Source/docs/Huong_dan_chay.md`](Source/docs/Huong_dan_chay.md).
 
-## Công nghệ thử nghiệm
+Tóm tắt chạy local từ thư mục `Source`:
 
-Python, Google Colab, PyTorch, Hugging Face Transformers, ViT5 và SentencePiece.
-
-## Cấu trúc
-
-```text
-Baibaotiengviet/
-├── README.md
-├── .gitignore
-├── docs/
-│   ├── ERD_tom_tat_tin_tuc.svg
-│   └── so_do_er_chen_tom_tat_bai_bao.png
-└── notebooks/
-    └── Thu_nghiem_ViT5_Colab.ipynb
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+uvicorn app.main:app --reload
 ```
 
-Notebook nhận văn bản được dán thủ công. Các URL trong notebook lưu thông tin nguồn, chưa được dùng để tự tải nội dung. Phần thân bài mẫu được để trống để tránh đưa nguyên văn bài báo có bản quyền vào repository.
+Sau khi cấu hình `.env` và database, mở giao diện tại <http://127.0.0.1:8000/ui/> hoặc Swagger tại <http://127.0.0.1:8000/docs>.
 
-## Chạy thử
+## Thành phần chính
 
-Mở notebook trong Google Colab, bật GPU nếu có, dán văn bản vào các cell dữ liệu và chạy lần lượt từ trên xuống dưới. Đối chiếu kết quả với bài gốc trước khi sử dụng.
-...
+- `Source/app`: API, mô hình dữ liệu, tìm kiếm và giao diện web.
+- `Source/database`: schema và migration SQL Server.
+- `Source/scripts`: trích xuất chunks PDF và nhập chunks/vector.
+- `Source/docs`: hướng dẫn chạy, tích hợp Colab và Qwen.
+- `notebooks`: notebook thử nghiệm ViT5 trước đây.
+
+## Bảo vệ dữ liệu
+
+Không commit `.env`, token, PDF hoặc dữ liệu nội bộ. Tìm kiếm chuyển sang khớp từ khóa trên toàn kho khi phần lớn chunks chưa có vector; xem hướng dẫn để biết giới hạn và cách hoàn thiện embeddings.
