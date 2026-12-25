@@ -18,6 +18,8 @@ class Document(Base):
     source_url: Mapped[str | None] = mapped_column(Unicode(2048))
     doi: Mapped[str | None] = mapped_column(Unicode(255))
     file_name: Mapped[str | None] = mapped_column(Unicode(255))
+    review_status: Mapped[str] = mapped_column(Unicode(20), nullable=False, server_default='approved')
+    uploaded_by: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     chunks: Mapped[list[Chunk]] = relationship(back_populates="document", cascade="all, delete-orphan")
     analyses: Mapped[list[Analysis]] = relationship(back_populates="document", cascade="all, delete-orphan")

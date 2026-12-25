@@ -13,6 +13,14 @@ class DocumentCreate(BaseModel):
     file_name: str | None = Field(default=None, max_length=255)
 
 
+class DocumentEdit(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=500)
+    authors: str | None = Field(default=None, max_length=1000)
+    publication_year: int | None = Field(default=None, ge=1000, le=2200)
+    source_url: HttpUrl | None = None
+    doi: str | None = Field(default=None, max_length=255)
+
+
 class ChunkCreate(BaseModel):
     chunk_index: int = Field(ge=0)
     page_number: int | None = Field(default=None, ge=1)
@@ -43,4 +51,5 @@ class AnalysisCreate(BaseModel):
 
 class TextSearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2000)
-    top_k: int = Field(default=5, ge=1, le=20)
+    # None returns every matching paper; a limit remains available to API clients.
+    top_k: int | None = Field(default=None, ge=1, le=10000)

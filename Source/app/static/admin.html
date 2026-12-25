@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị · Papertrail</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#20312a;font:15px system-ui,sans-serif}
+button,input,select{font:inherit}button,a{cursor:pointer}a{color:#176b53}button,.btn{border:1px solid #cddbd3;background:white;color:#176b53;border-radius:9px;padding:9px 13px;text-decoration:none}
+button:hover,.btn:hover{background:#e8f3ec}button:disabled{opacity:.45;cursor:default}.primary{background:#176b53;color:white;border-color:#176b53}.primary:hover{background:#12543f}.danger{color:#a33530}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+aside{background:#173d31;color:#e4f1e9;padding:24px 16px;position:sticky;top:0;height:100vh}
+.brand{font-size:21px;font-weight:750;padding:6px 10px 25px}.brand small{display:block;font-size:12px;font-weight:500;color:#a8c6b6;margin-top:5px}
+nav{display:grid;gap:7px}nav button{background:transparent;border:0;color:#d0e3d7;text-align:left;padding:12px}nav button:hover,nav button.active{background:#2b5946;color:white}
+.sidefoot{position:absolute;bottom:24px;left:20px;right:20px;display:grid;gap:9px}.sidefoot a,.sidefoot button{color:#e4f1e9;background:transparent;border:1px solid #527465;text-align:center;border-radius:9px;padding:9px;text-decoration:none}
+main{padding:30px clamp(18px,4vw,60px);min-width:0;max-width:1500px;width:100%}header{margin-bottom:22px}h1{font-size:30px;margin:0 0 5px}h2{font-size:21px;margin:0 0 12px}p{line-height:1.55}.muted{color:#64776c;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0 25px}.stat,.panel{background:white;border:1px solid #dce6de;border-radius:15px;padding:19px}.stat b{display:block;font-size:30px;color:#176b53}.panel{margin-bottom:16px}
+.toolbar,.actions,.pager{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.toolbar{margin-bottom:15px}.toolbar input{flex:1;min-width:160px}.toolbar input,input,select{border:1px solid #cddbd3;border-radius:9px;padding:10px;background:white;color:#20312a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;border-top:1px solid #e4ebe5}.row:first-child{border-top:0}.row h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}.row .actions{flex-shrink:0}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#e3f1e7;color:#176b53;font-size:12px;font-weight:650}.pending{background:#fff0cc;color:#785500}.rejected{background:#fbe4e2;color:#94342d}
+.pager{justify-content:center;margin-top:16px}.error{color:#a33530;white-space:pre-wrap}.empty{padding:24px;text-align:center;color:#64776c}
+dialog{border:1px solid #dce6de;border-radius:16px;padding:22px;width:min(520px,94vw);max-height:90vh;overflow:auto;color:#20312a}dialog::backdrop{background:#14211db0}
+form.fields{display:grid;gap:12px}form.fields label{display:grid;gap:5px;font-size:13px;font-weight:650}#analysisContent{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+[hidden]{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{height:auto;position:static;padding:12px}.brand{padding:4px 8px 10px}nav,.sidefoot{display:flex;flex-wrap:wrap}.sidefoot{position:static;margin-top:8px}.stats{grid-template-columns:repeat(2,1fr)}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">✳ Papertrail<small>Quản trị hệ thống</small></div>
+  <nav aria-label="Chức năng quản trị">
+    <button data-tab="overview" class="active">▦ Tổng quan</button>
+    <button data-tab="documents">▤ Bài báo</button>
+    <button data-tab="users">♙ Tài khoản và vai trò</button>
+    <button data-tab="analyses">≡ Kết quả phân tích</button>
+  </nav>
+  <div class="sidefoot"><a href="/ui/">Về trang chính</a><button id="logout">Đăng xuất</button></div>
+</aside>
+<main>
+  <header><h1 id="heading">Tổng quan</h1><div class="muted" id="subtitle">Theo dõi hoạt động của kho nghiên cứu.</div></header>
+  <p id="error" class="error" role="alert"></p>
+  <section id="overview">
+    <div id="stats" class="stats"></div>
+    <div class="panel"><h2>Quản lý kho bài báo</h2><p class="muted">Tài liệu PDF được đưa vào kho ngay sau khi tải lên.</p><button class="primary" id="goDocuments">Mở danh sách bài báo</button></div>
+  </section>
+  <section id="docPanel" class="panel" hidden>
+    <form id="docFilter" class="toolbar">
+      <input id="docQuery" placeholder="Tìm tiêu đề, tác giả hoặc tên file" aria-label="Tìm bài báo">
+      <select id="analysisFilter" aria-label="Trạng thái phân tích"><option value="all">Mọi phân tích</option><option value="saved">Đã phân tích</option><option value="missing">Chưa phân tích</option></select>
+      <button class="primary">Tìm</button>
+    </form>
+    <div id="docRows"></div><div id="docPager" class="pager"></div>
+  </section>
+  <section id="userPanel" class="panel" hidden>
+    <div class="toolbar"><input id="userQuery" placeholder="Tìm email hoặc vai trò" aria-label="Tìm tài khoản"></div>
+    <div id="userRows"></div>
+  </section>
+  <section id="analysisPanel" class="panel" hidden>
+    <form id="analysisFilterForm" class="toolbar"><input id="analysisQuery" placeholder="Tìm theo tên bài báo" aria-label="Tìm phân tích"><button class="primary">Tìm</button></form>
+    <div id="analysisRows"></div><div id="analysisPager" class="pager"></div>
+  </section>
+</main>
+</div>
+<dialog id="editDialog">
+  <h2>Sửa thông tin bài báo</h2>
+  <form id="editForm" class="fields">
+    <label>Tiêu đề<input name="title" required maxlength="500"></label>
+    <label>Tác giả<input name="authors" maxlength="1000"></label>
+    <label>Năm xuất bản<input name="publication_year" type="number" min="1000" max="2200"></label>
+    <label>Liên kết nguồn<input name="source_url" type="url"></label>
+    <label>DOI<input name="doi" maxlength="255"></label>
+    <div class="actions"><button class="primary">Lưu thay đổi</button><button type="button" id="cancelEdit">Hủy</button></div>
+  </form>
+</dialog>
+<dialog id="resultDialog"><h2>Kết quả phân tích</h2><div id="analysisContent"></div><p><button id="closeResult">Đóng</button></p></dialog>
+<script>
+const el=id=>document.getElementById(id);
+let tab='overview',docPage=1,analysisPage=1,users=[],editingId=null;
+const titles={overview:'Tổng quan',documents:'Quản lý bài báo',users:'Tài khoản và vai trò',analyses:'Kết quả phân tích'};
+async function call(path,options){
+  const r=await fetch(path,options);const data=await r.json();
+  if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Không thực hiện được yêu cầu');
+  return data;
+}
+function json(method,body){return {method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}}
+function fail(e){el('error').textContent=e.message}
+function btn(label,fn,cls=''){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=()=>Promise.resolve().then(fn).catch(fail);return b}
+function row(title,meta){const r=document.createElement('div');r.className='row';const info=document.createElement('div');const h=document.createElement('h3');h.textContent=title;const m=document.createElement('div');m.className='muted';m.textContent=meta;info.append(h,m);const actions=document.createElement('div');actions.className='actions';r.append(info,actions);return [r,actions]}
+function pager(id,page,total,change){const p=el(id);p.replaceChildren();const prev=btn('← Trước',()=>change(page-1));const next=btn('Sau →',()=>change(page+1));prev.disabled=page<=1;next.disabled=page*10>=total;const label=document.createElement('span');label.textContent='Trang '+page+' / '+Math.max(1,Math.ceil(total/10));p.append(prev,label,next)}
+function empty(target){const p=document.createElement('div');p.className='empty';p.textContent='Không có kết quả.';target.append(p)}
+async function stats(){
+  const s=await call('/admin/stats');el('stats').replaceChildren();
+  for(const [key,label] of [['documents','Bài báo'],['users','Tài khoản'],['analyses','Phân tích']]){
+    const box=document.createElement('div');box.className='stat';const n=document.createElement('b');n.textContent=s[key];box.append(n,label);el('stats').append(box);
+  }
+}
+async function switchTab(name){
+  tab=name;el('error').textContent='';el('heading').textContent=titles[name];
+  el('subtitle').textContent=name==='overview'?'Theo dõi hoạt động của kho nghiên cứu.':'Quản lý '+titles[name].toLowerCase()+'.';
+  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('active',b.dataset.tab===name);
+  el('overview').hidden=name!=='overview';el('docPanel').hidden=name!=='documents';
+  el('userPanel').hidden=name!=='users';el('analysisPanel').hidden=name!=='analyses';
+  if(name==='overview')await stats();
+  if(name==='documents'){
+    docPage=1;el('docQuery').value='';el('analysisFilter').value='all';await loadDocs();
+  }
+  if(name==='users'){users=await call('/admin/users');renderUsers()}
+  if(name==='analyses'){analysisPage=1;await loadAnalyses()}
+}
+async function loadDocs(){
+  const params=new URLSearchParams({page:docPage,q:el('docQuery').value,analysis:el('analysisFilter').value});
+  const data=await call('/admin/documents?'+params);const box=el('docRows');box.replaceChildren();
+  for(const d of data.items){
+    const [r,a]=row(d.title,(d.authors||'Chưa rõ tác giả')+' · '+(d.publication_year||'Chưa rõ năm')+' · '+(d.file_name||'Không có PDF'));
+    const analysis=document.createElement('span');analysis.className='badge';analysis.textContent=d.has_analysis?'Đã phân tích':'Chưa phân tích';a.append(analysis);
+    if(d.has_original){const link=document.createElement('a');link.className='btn';link.href='/documents/'+d.id+'/original';link.textContent='Tải PDF';link.download='';a.append(link)}
+    a.append(btn('Sửa',()=>openEdit(d)),btn('Xóa',async()=>{
+      if(!confirm('Xóa bài báo và các phân tích đã lưu?'))return;
+      await call('/admin/documents/'+d.id,{method:'DELETE'});docPage=1;await loadDocs();await stats();
+    },'danger'));box.append(r);
+  }
+  if(!data.items.length)empty(box);
+  pager('docPager',docPage,data.total,async p=>{docPage=p;await loadDocs()});
+}
+function openEdit(d){
+  editingId=d.id;const f=el('editForm');
+  for(const name of ['title','authors','publication_year','source_url','doi'])f.elements[name].value=d[name]??'';
+  el('editDialog').showModal();
+}
+el('editForm').onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  const body={title:f.get('title').trim(),authors:f.get('authors').trim()||null,publication_year:f.get('publication_year')?Number(f.get('publication_year')):null,source_url:f.get('source_url').trim()||null,doi:f.get('doi').trim()||null};
+  try{await call('/admin/documents/'+editingId,json('PATCH',body));el('editDialog').close();await loadDocs()}catch(err){fail(err)}
+};
+function renderUsers(){
+  const q=el('userQuery').value.toLowerCase();const box=el('userRows');box.replaceChildren();
+  for(const u of users.filter(u=>(u.email+' '+u.role).toLowerCase().includes(q))){
+    const [r,a]=row(u.email,u.role==='admin'?'Quản trị viên':'Người dùng');
+    a.append(btn(u.role==='admin'?'Đổi thành người dùng':'Cấp quyền quản trị',async()=>{
+      if(!confirm('Đổi vai trò của '+u.email+'?'))return;
+      await call('/admin/users/'+u.id,json('PATCH',{role:u.role==='admin'?'user':'admin'}));
+      users=await call('/admin/users');renderUsers();
+    }));box.append(r);
+  }
+  if(!box.children.length)empty(box);
+}
+async function loadAnalyses(){
+  const params=new URLSearchParams({page:analysisPage,q:el('analysisQuery').value});
+  const data=await call('/admin/analyses?'+params);const box=el('analysisRows');box.replaceChildren();
+  for(const a of data.items){
+    const [r,actions]=row(a.title,a.model_name+' · '+new Date(a.created_at).toLocaleString('vi-VN'));
+    actions.append(btn('Xem',()=>{showAnalysis(a.result);el('resultDialog').showModal()}),
+      btn('Xóa',async()=>{if(!confirm('Xóa kết quả phân tích này?'))return;await call('/admin/analyses/'+a.id,{method:'DELETE'});analysisPage=1;await loadAnalyses();await stats()},'danger'));
+    box.append(r);
+  }
+  if(!data.items.length)empty(box);
+  pager('analysisPager',analysisPage,data.total,async p=>{analysisPage=p;await loadAnalyses()});
+}
+function showAnalysis(result){
+  const box=el('analysisContent');box.replaceChildren();
+  const labels={summary:'Tóm tắt',research_problem:'Vấn đề nghiên cứu',method:'Phương pháp',
+    data_or_subject:'Đối tượng / dữ liệu',key_findings:'Phát hiện chính',limitations:'Hạn chế',
+    relevance_to_idea:'Liên quan đến câu hỏi nghiên cứu',evidence:'Dẫn chứng'};
+  function describe(value){
+    if(value===null||value===undefined)return '';
+    if(Array.isArray(value))return value.map(describe).join('\n');
+    if(typeof value==='object')return Object.entries(value).map(([k,v])=>k+': '+describe(v)).join(' · ');
+    return String(value);
+  }
+  for(const [key,value] of Object.entries(result||{})){
+    const h=document.createElement('h3');h.textContent=labels[key]||key;
+    const p=document.createElement('p');p.textContent=describe(value);box.append(h,p);
+  }
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab).catch(fail));
+el('goDocuments').onclick=()=>switchTab('documents').catch(fail);
+el('docFilter').onsubmit=e=>{e.preventDefault();docPage=1;loadDocs().catch(fail)};
+el('userQuery').oninput=renderUsers;
+el('analysisFilterForm').onsubmit=e=>{e.preventDefault();analysisPage=1;loadAnalyses().catch(fail)};
+el('cancelEdit').onclick=()=>el('editDialog').close();el('closeResult').onclick=()=>el('resultDialog').close();
+el('logout').onclick=()=>call('/auth/logout',{method:'POST'}).then(()=>location.href='/ui/').catch(fail);
+switchTab('overview').catch(fail);
+</script>
+</body>
+</html>

@@ -1,89 +1,1033 @@
 <!doctype html>
 <html lang="vi">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Papertrail — Trợ lý nghiên cứu</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{--ink:#192522;--muted:#76827e;--line:#e5eae7;--paper:#f7f8f5;--white:#fff;--green:#1c715b;--mint:#e6f3ed;--lime:#d9ef9b;--shadow:0 12px 36px #243c3010}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px 'DM Sans',sans-serif}button,input{font:inherit}button{cursor:pointer}.shell{min-height:100vh}.top{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5.2vw;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px;font:800 18px Manrope,sans-serif;letter-spacing:-.5px}.mark{width:35px;height:35px;background:var(--green);border-radius:11px;display:grid;place-items:center;color:white;font-size:18px}.nav{display:flex;gap:7px}.nav button{border:0;background:transparent;padding:11px 15px;border-radius:10px;color:#66726e;font-weight:600}.nav button.active,.nav button:hover{background:#eff5f1;color:var(--green)}.profile{width:36px;height:36px;border-radius:50%;background:#e9efe9;color:#456354;display:grid;place-items:center;font-weight:700}.wrap{max-width:1180px;margin:0 auto;padding:48px 28px 80px}.eyebrow{color:var(--green);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:45px;align-items:end;margin-bottom:34px}.hero h1{font:700 clamp(32px,4vw,48px)/1.13 Manrope,sans-serif;letter-spacing:-1.8px;margin:13px 0}.hero p{font-size:16px;line-height:1.7;color:var(--muted);max-width:590px;margin:0}.hero-note{background:#eef5ef;border:1px solid #dce9df;border-radius:16px;padding:18px 20px;color:#547166;line-height:1.6}.hero-note strong{display:block;color:var(--green);margin-bottom:4px}.searchbox{background:white;border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:var(--shadow);margin-bottom:28px}.searchbox label{font-weight:700;display:block;margin:0 0 10px}.searchrow{display:flex;gap:10px}.searchrow input{flex:1;min-width:0;border:1px solid #dce3de;border-radius:11px;padding:15px 16px;outline:none}.searchrow input:focus,.field input:focus{border-color:#65a28c;box-shadow:0 0 0 3px #1c715b16}.primary{border:0;background:var(--green);color:white;padding:0 20px;border-radius:11px;font-weight:700}.primary:hover{background:#155944}.small{font-size:12px;color:var(--muted);margin:10px 0 0}.grid{display:grid;grid-template-columns:1fr 320px;gap:22px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.sectionhead h2{font:700 20px Manrope;margin:0}.count{color:#75817d;font-size:13px}.paperlist{display:grid;gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;transition:.18s}.paper{cursor:pointer}.paper:hover{border-color:#b4d0c2;transform:translateY(-1px);box-shadow:var(--shadow)}.paper-top{display:flex;justify-content:space-between;gap:16px}.paper h3{font:700 16px/1.45 Manrope;margin:0 0 8px}.meta{color:var(--muted);font-size:12px}.tag{display:inline-flex;background:var(--mint);color:var(--green);border-radius:30px;padding:6px 10px;font-size:11px;font-weight:700;white-space:nowrap;height:max-content}.cardfoot{border-top:1px solid #edf0ee;margin-top:16px;padding-top:13px;display:flex;justify-content:space-between;color:#6e7a75;font-size:12px}.side{display:grid;align-content:start;gap:14px}.side .card{padding:19px}.side h3{font:700 15px Manrope;margin:0 0 14px}.metric{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #edf0ee;color:#78847f}.metric b{color:var(--ink)}.addbtn{border:1px solid #cbd9d1;background:white;color:var(--green);font-weight:700;padding:10px 12px;border-radius:10px;width:100%}.addbtn:hover{background:var(--mint)}.notice{background:#fff8e8;border:1px solid #f3e5be;color:#826521;border-radius:12px;padding:14px;line-height:1.55;font-size:12px}.empty{padding:35px;text-align:center;color:var(--muted);background:white;border:1px dashed #ccd7d1;border-radius:16px}.modal{position:fixed;inset:0;background:#14211db0;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.open{display:flex}.dialog{width:min(640px,100%);max-height:90vh;overflow:auto;background:white;border-radius:18px;padding:24px;box-shadow:0 24px 80px #0003}.dialoghead{display:flex;justify-content:space-between;align-items:center}.dialog h2{font:700 21px Manrope;margin:0 0 14px}.close{border:0;background:#f1f4f2;width:34px;height:34px;border-radius:9px;font-size:18px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:700;color:#54615b}.field input{border:1px solid #dce3de;border-radius:9px;padding:11px}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.secondary{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 15px}.details h2{font:700 24px Manrope}.detailmeta{color:var(--muted);margin:8px 0 18px}.chunk{background:#f5f8f6;border-left:3px solid #7bb19a;padding:12px 14px;margin:10px 0;border-radius:0 9px 9px 0;line-height:1.6}.analysis-box{background:#f1f7f3;border:1px solid #dce9df;border-radius:12px;padding:15px;margin:14px 0;line-height:1.65}.analysis-box h3{margin:12px 0 5px;font:700 15px Manrope}.analysis-box p{margin:4px 0}.evidence{border-left:2px solid #7bb19a;padding:8px 11px;margin:8px 0;background:#fff;border-radius:0 8px 8px 0}.article-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;margin-top:14px}.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px}.pager button{border:1px solid var(--line);background:#fff;color:var(--green);padding:9px 14px;border-radius:9px;font-weight:700}.pager button:disabled{opacity:.45;cursor:not-allowed}.pager span{font-size:13px;color:var(--muted)}.toast{position:fixed;bottom:24px;right:24px;background:#20352c;color:white;padding:13px 18px;border-radius:11px;display:none;z-index:12}.toast.show{display:block}@media(max-width:850px){.hero,.grid{grid-template-columns:1fr}.hero{gap:18px}.side{grid-template-columns:1fr 1fr}.top{padding:0 18px}.wrap{padding:32px 18px 60px}}@media(max-width:560px){.nav button{padding:9px;font-size:12px}.brand{font-size:15px}.searchrow{flex-direction:column}.primary{height:46px}.side{grid-template-columns:1fr}.paper-top{display:block}.tag{margin-top:10px}}
-</style>
-</head>
-<body><div class="shell">
-<header class="top"><div class="brand"><span class="mark">✳</span> Papertrail <span style="font-weight:500;color:#89948f">Research</span></div><nav class="nav"><button class="active" data-view="home">Khám phá</button><button data-view="library">Kho tài liệu</button></nav><div class="profile">N</div></header>
-<main class="wrap"><section class="hero"><div><div class="eyebrow">Research workspace</div><h1>Tìm nghiên cứu.<br>Hiểu sâu hơn.</h1><p>Khám phá bài báo trong kho, xem nội dung chính và lần theo nguồn để phát triển hướng nghiên cứu có cơ sở.</p></div><div class="hero-note"><strong>Không gian nghiên cứu của bạn</strong>Tài liệu được lưu trong kho riêng. Phân tích AI là gợi ý tham khảo và cần đối chiếu với bài gốc.</div></section>
-<section class="searchbox"><label for="query">Bạn đang muốn tìm hiểu điều gì?</label><div class="searchrow"><input id="query" placeholder="Ví dụ: ứng dụng blockchain trong điện toán đám mây và IoT"><button class="primary" id="searchBtn">⌕ &nbsp;Tìm bài liên quan</button></div><p class="small">BGE-M3 tạo vector truy vấn trên Colab; API tại máy bạn xếp hạng các đoạn trong SQL Server. Cần giữ Colab và tunnel hoạt động khi tìm.</p></section>
-<div class="grid"><section><div class="sectionhead"><h2 id="listTitle">Tài liệu trong kho</h2><span class="count" id="count">Đang tải…</span></div><div class="paperlist" id="papers"></div></section><aside class="side"><div class="card"><h3>Tổng quan kho</h3><div class="metric"><span>Bài báo</span><b id="paperCount">—</b></div><div class="metric"><span>Trạng thái API</span><b id="apiStatus">Đang kiểm tra</b></div></div><div class="card"><h3>Thêm tài liệu</h3><p class="small" style="line-height:1.6;margin:0 0 14px">Đăng ký thông tin bài báo vào kho. Tải PDF và xử lý tự động sẽ được nối ở bước sau.</p><button class="addbtn" id="addBtn">＋ &nbsp;Thêm metadata bài báo</button></div><div class="notice">Bảng và biểu đồ trong PDF có thể trích xuất sai cấu trúc. Hãy xác minh số liệu trực tiếp trên tài liệu gốc.</div></aside></div></main></div>
-<div class="modal" id="addModal"><form class="dialog" id="addForm"><div class="dialoghead"><h2>Thêm bài báo vào kho</h2><button type="button" class="close" data-close>×</button></div><div class="field"><label>Tiêu đề *</label><input name="title" required maxlength="500" placeholder="Tên bài báo"></div><div class="field"><label>Tác giả</label><input name="authors" maxlength="1000" placeholder="Tên tác giả"></div><div class="field"><label>Năm xuất bản</label><input name="publication_year" type="number" min="1000" max="2200" placeholder="2025"></div><div class="field"><label>URL / DOI</label><input name="source_url" type="url" placeholder="https://..."></div><div class="field"><label>Tên file PDF (nếu có)</label><input name="file_name" placeholder="paper.pdf"></div><div class="actions"><button type="button" class="secondary" data-close>Hủy</button><button class="primary" type="submit" style="height:42px">Lưu bài báo</button></div></form></div>
-<div class="modal" id="detailModal"><div class="dialog details"><div class="dialoghead"><h2>Chi tiết bài báo</h2><button class="close" data-close>×</button></div><div id="detailBody"></div></div></div><div class="toast" id="toast"></div>
-<script>
-const papersEl=document.querySelector('#papers'),toastEl=document.querySelector('#toast');let docs=[],viewItems=[],currentPage=1;const pageSize=10;
-function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),3000)}
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function loadDocs(){try{const [d,h]=await Promise.all([fetch('/documents'),fetch('/health')]);if(!d.ok)throw Error('API chưa truy cập được');docs=await d.json();const health=await h.json();document.querySelector('#apiStatus').textContent=health.database_configured?'Đã kết nối':'Chưa cấu hình DB';document.querySelector('#paperCount').textContent=docs.length;document.querySelector('#count').textContent=`${docs.length} bài báo`;document.querySelector('#listTitle').textContent='Kho tài liệu';viewItems=docs;currentPage=1;renderDocs(viewItems)}catch(e){document.querySelector('#apiStatus').textContent='Ngoại tuyến';document.querySelector('#count').textContent='Không tải được';papersEl.innerHTML=`<div class="empty">${esc(e.message)}. Kiểm tra API tại cổng 8000.</div>`}}
-function renderDocs(items){if(!items.length){papersEl.innerHTML='<div class="empty">Kho chưa có bài báo nào.<br>Thêm metadata để bắt đầu xây dựng kho.</div>';document.querySelector('#count').textContent='0 bài báo';return}const pages=Math.max(1,Math.ceil(items.length/pageSize));currentPage=Math.min(currentPage,pages);const start=(currentPage-1)*pageSize,visible=items.slice(start,start+pageSize);document.querySelector('#count').textContent=`${items.length} bài báo` ;papersEl.innerHTML=visible.map(d=>`<article class="card paper" data-id="${d.id}"><div class="paper-top"><div><h3>${esc(d.title)}</h3><div class="meta">${esc(d.authors||'Chưa có thông tin tác giả')} · ${esc(d.publication_year||'Chưa rõ năm')}</div></div><span class="tag">Đã lưu</span></div><div class="cardfoot"><span>${esc(d.file_name||d.source_url||'Chưa có file/nguồn')}</span><span>Mở chi tiết →</span></div></article>`).join('')+`<div class="pager"><button id="prevPage" ${currentPage===1?'disabled':''}>← Trước</button><span>Trang ${currentPage} / ${pages}</span><button id="nextPage" ${currentPage===pages?'disabled':''}>Sau →</button></div>`;papersEl.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>showDetail(el.dataset.id));document.querySelector('#prevPage').onclick=()=>{if(currentPage>1){currentPage--;renderDocs(items)}};document.querySelector('#nextPage').onclick=()=>{if(currentPage<pages){currentPage++;renderDocs(items)}}}
-async function showDetail(id){const box=document.querySelector('#detailBody');box.innerHTML='<p class="small">Đang tải…</p>';document.querySelector('#detailModal').classList.add('open');try{const r=await fetch(`/documents/${id}`);if(!r.ok)throw Error('Không tải được bài báo');const d=await r.json();let fullText=(d.chunks||[]).map(c=>(c.text||'').replace(/\s+/g,' ').trim()).filter(Boolean).join(' ');const abstractMatch=fullText.match(/\b(?:abstract|tóm tắt)\s*[—–:-]\s*/i);if(abstractMatch&&abstractMatch.index<1800)fullText=fullText.slice(abstractMatch.index+abstractMatch[0].length);fullText=fullText.replace(/-\s+(?=[a-z])/g,'');box.innerHTML=`<h2>${esc(d.title)}</h2><div class="detailmeta">${esc(d.authors||'Chưa có tác giả')} · ${esc(d.publication_year||'')} · ${esc(d.file_name||'')}</div><p><b>Nguồn:</b> ${d.source_url?`<a href="${esc(d.source_url)}" target="_blank" rel="noreferrer">${esc(d.source_url)}</a>`:'Chưa cung cấp'}</p><button class="primary" id="analyzeBtn" style="height:42px;margin:4px 0 12px">✦ Phân tích bài báo bằng Qwen</button><div id="analysisResult"></div><h3>Nội dung bài báo</h3>${fullText?`<div class="article-text">${esc(fullText)}</div>`:'<div class="empty">Chưa có nội dung bài báo trong kho.</div>'}`;document.querySelector('#analyzeBtn').onclick=()=>analyzeDocument(id);loadSavedAnalysis(id)}catch(e){box.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-function formatAnalysisValue(value,fallback='Không tìm thấy trong bài.'){
-  if(value===null||value===undefined||value==='')return esc(fallback);
-  if(Array.isArray(value))return value.length?'<ul>'+value.map(item=>'<li>'+formatAnalysisValue(item,fallback)+'</li>').join('')+'</ul>':esc(fallback);
-  if(typeof value==='object')return '<ul>'+Object.entries(value).map(([key,item])=>'<li><b>'+esc(key.replace(/[_-]+/g,' '))+':</b> '+formatAnalysisValue(item,fallback)+'</li>').join('')+'</ul>';
-  return esc(value);
-}
-function renderAnalysis(data){
-  const out=document.querySelector('#analysisResult'),a=data.result||{};
-  const bulletList=items=>Array.isArray(items)&&items.length?'<ul>'+items.map(item=>'<li>'+esc(typeof item==='string'?item:JSON.stringify(item))+'</li>').join('')+'</ul>':'<p>Không tìm thấy trong bài.</p>';
-  const evidence=Array.isArray(a.evidence)&&a.evidence.length?a.evidence.map(item=>'<div class="evidence">'+formatAnalysisValue(item.claim||item.object_claim,'')+'<br><i>“'+formatAnalysisValue(item.quote,'')+'”</i><br><small>Trang '+esc(item.page_number??'—')+'</small></div>').join(''):'<p>Không có dẫn chứng được trả về.</p>';
-  out.innerHTML='<section class="analysis-box"><b>Phân tích đã lưu · '+esc(data.model_name||'Qwen')+'</b>'+
-    '<h3>Tóm tắt</h3>'+formatAnalysisValue(a.summary)+
-    '<h3>Vấn đề nghiên cứu</h3>'+formatAnalysisValue(a.research_problem)+
-    '<h3>Phương pháp</h3>'+formatAnalysisValue(a.method)+
-    '<h3>Đối tượng / dữ liệu</h3>'+formatAnalysisValue(a.data_or_subject)+
-    '<h3>Phát hiện chính</h3>'+bulletList(a.key_findings)+
-    '<h3>Hạn chế</h3>'+bulletList(a.limitations)+
-    '<h3>Liên quan đến câu hỏi nghiên cứu</h3>'+formatAnalysisValue(a.relevance_to_idea,'Chưa có nhận xét.')+
-    '<h3>Dẫn chứng trong bài</h3>'+evidence+
-    '<p class="small">Đã lưu trong cơ sở dữ liệu. Nội dung AI là gợi ý; hãy đối chiếu PDF gốc.</p></section>';
-}
-async function loadSavedAnalysis(id){
-  const out=document.querySelector('#analysisResult');
-  try{
-    const response=await fetch('/documents/'+id+'/analyses');
-    if(!response.ok)throw Error('Không tải được phân tích đã lưu');
-    const rows=await response.json();
-    if(rows.length){renderAnalysis(rows[0]);document.querySelector('#analyzeBtn').textContent='✦ Phân tích lại bằng Qwen'}
-    else out.innerHTML='<p class="small">Chưa có phân tích lưu cho bài này. Bấm nút phía trên để phân tích lần đầu.</p>';
-  }catch(error){out.innerHTML='<p class="small">Không tải được phân tích đã lưu: '+esc(error.message)+'</p>'}
-}
-async function analyzeDocument(id){
-  const btn=document.querySelector('#analyzeBtn'),out=document.querySelector('#analysisResult');
-  btn.disabled=true;btn.textContent='Đang phân tích…';
-  out.innerHTML='<p class="small">Đang gửi nội dung theo trang đến Qwen. Có thể mất một lúc.</p>';
-  try{
-    const response=await fetch('/documents/'+id+'/analyze',{method:'POST'});
-    const data=await response.json();
-    if(!response.ok)throw Error(data.detail||'Không phân tích được bài báo');
-    renderAnalysis(data);
-  }catch(error){
-    out.innerHTML='<div class="empty">'+esc(error.message)+'. Để dùng chức năng này, dịch vụ Colab cần chạy endpoint /analyze cùng Qwen.</div>';
-  }finally{btn.disabled=false;btn.textContent='✦ Phân tích lại bằng Qwen'}
-}
-document.querySelector('#addBtn').onclick=()=>document.querySelector('#addModal').classList.add('open');document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('open')});
-document.querySelector('#addForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),body={title:f.get('title').trim(),authors:f.get('authors').trim()||null,publication_year:f.get('publication_year')?Number(f.get('publication_year')):null,source_url:f.get('source_url').trim()||null,doi:null,file_name:f.get('file_name').trim()||null};try{const r=await fetch('/documents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.detail||'Không lưu được');document.querySelector('#addModal').classList.remove('open');e.target.reset();toast('Đã thêm bài báo vào kho');loadDocs()}catch(err){toast(err.message)}};
-document.querySelector('#query').addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('#searchBtn').click()});
-document.querySelector('#searchBtn').onclick=async()=>{
-  const q=document.querySelector('#query').value.trim();
-  if(!q){toast('Nhập ý tưởng hoặc câu hỏi nghiên cứu trước nhé');return}
-  const btn=document.querySelector('#searchBtn');btn.disabled=true;btn.textContent='Đang tìm…';
-  try{
-    const r=await fetch('/search/text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,top_k:5})});
-    const data=await r.json();if(!r.ok)throw Error(data.detail||'Tìm kiếm thất bại');
-    const bestByDocument=new Map();
-    for(const match of data.results){if(!bestByDocument.has(match.document.id))bestByDocument.set(match.document.id,match)}
-    const papers=[...bestByDocument.values()];
-    document.querySelector('#listTitle').textContent='Bài báo liên quan';
-    document.querySelector('#count').textContent=papers.length+' bài báo';
-    if(!papers.length){papersEl.innerHTML='<div class="empty">Chưa có bài báo phù hợp trong kho.</div>';return}
-    papersEl.innerHTML=papers.map((x,index)=>`<article class="card paper" data-id="${x.document.id}"><div class="paper-top"><div><h3>${esc(x.document.title)}</h3><div class="meta">${esc(x.document.authors||'Chưa có tác giả')} · Trang khớp nhất ${x.page_number||'—'} · ${data.search_mode==='text_fallback'?'Điểm khớp từ khóa':'Độ tương đồng'} ${Number(x.score).toFixed(3)}</div></div><span class="tag">Bài ${index+1}</span></div><div class="cardfoot"><span>${esc(x.document.publication_year||'Chưa rõ năm')}</span><span>Mở thông tin bài báo →</span></div></article>`).join('');
-    papersEl.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>showDetail(el.dataset.id));
-  }catch(e){toast(e.message)}finally{btn.disabled=false;btn.innerHTML='⌕ &nbsp;Tìm bài liên quan'}
-};document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.view==='library'){document.querySelector('#listTitle').textContent='Kho tài liệu'}else{document.querySelector('#listTitle').textContent='Tài liệu trong kho'}document.querySelector('#papers').scrollIntoView({behavior:'smooth',block:'center'})});loadDocs();
-</script></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Papertrail — Trợ lý nghiên cứu</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+      :root {
+        --ink: #192522;
+        --muted: #76827e;
+        --line: #e5eae7;
+        --paper: #f7f8f5;
+        --white: #fff;
+        --green: #1c715b;
+        --mint: #e6f3ed;
+        --lime: #d9ef9b;
+        --shadow: 0 12px 36px #243c3010;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          14px "DM Sans",
+          sans-serif;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      .shell {
+        min-height: 100vh;
+      }
+      .top {
+        height: 76px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 5.2vw;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font:
+          800 18px Manrope,
+          sans-serif;
+        letter-spacing: -0.5px;
+      }
+      .mark {
+        width: 35px;
+        height: 35px;
+        background: var(--green);
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-size: 18px;
+      }
+      .nav {
+        display: flex;
+        gap: 7px;
+      }
+      .nav button {
+        border: 0;
+        background: transparent;
+        padding: 11px 15px;
+        border-radius: 10px;
+        color: #66726e;
+        font-weight: 600;
+      }
+      .nav button.active,
+      .nav button:hover {
+        background: #eff5f1;
+        color: var(--green);
+      }
+      .profile {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #e9efe9;
+        color: #456354;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 48px 28px 80px;
+      }
+      .eyebrow {
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 45px;
+        align-items: end;
+        margin-bottom: 34px;
+      }
+      .hero h1 {
+        font:
+          700 clamp(32px, 4vw, 48px)/1.13 Manrope,
+          sans-serif;
+        letter-spacing: -1.8px;
+        margin: 13px 0;
+      }
+      .hero p {
+        font-size: 16px;
+        line-height: 1.7;
+        color: var(--muted);
+        max-width: 590px;
+        margin: 0;
+      }
+      .hero-note {
+        background: #eef5ef;
+        border: 1px solid #dce9df;
+        border-radius: 16px;
+        padding: 18px 20px;
+        color: #547166;
+        line-height: 1.6;
+      }
+      .hero-note strong {
+        display: block;
+        color: var(--green);
+        margin-bottom: 4px;
+      }
+      .searchbox {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 19px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        margin-bottom: 28px;
+      }
+      .searchbox label {
+        font-weight: 700;
+        display: block;
+        margin: 0 0 10px;
+      }
+      .searchrow {
+        display: flex;
+        gap: 10px;
+      }
+      .searchrow input {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #dce3de;
+        border-radius: 11px;
+        padding: 15px 16px;
+        outline: none;
+      }
+      .searchrow input:focus,
+      .field input:focus {
+        border-color: #65a28c;
+        box-shadow: 0 0 0 3px #1c715b16;
+      }
+      .primary {
+        border: 0;
+        background: var(--green);
+        color: white;
+        padding: 0 20px;
+        border-radius: 11px;
+        font-weight: 700;
+      }
+      .primary:hover {
+        background: #155944;
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 10px 0 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 22px;
+      }
+      .sectionhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .sectionhead h2 {
+        font: 700 20px Manrope;
+        margin: 0;
+      }
+      .count {
+        color: #75817d;
+        font-size: 13px;
+      }
+      .paperlist {
+        display: grid;
+        gap: 12px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        transition: 0.18s;
+      }
+      .paper {
+        cursor: pointer;
+      }
+      .paper:hover {
+        border-color: #b4d0c2;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow);
+      }
+      .paper-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .paper h3 {
+        font: 700 16px/1.45 Manrope;
+        margin: 0 0 8px;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .tag {
+        display: inline-flex;
+        background: var(--mint);
+        color: var(--green);
+        border-radius: 30px;
+        padding: 6px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        height: max-content;
+      }
+      .cardfoot {
+        border-top: 1px solid #edf0ee;
+        margin-top: 16px;
+        padding-top: 13px;
+        display: flex;
+        justify-content: space-between;
+        color: #6e7a75;
+        font-size: 12px;
+      }
+      .side {
+        display: grid;
+        align-content: start;
+        gap: 14px;
+      }
+      .side .card {
+        padding: 19px;
+      }
+      .side h3 {
+        font: 700 15px Manrope;
+        margin: 0 0 14px;
+      }
+      .metric {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-top: 1px solid #edf0ee;
+        color: #78847f;
+      }
+      .metric b {
+        color: var(--ink);
+      }
+      .addbtn {
+        border: 1px solid #cbd9d1;
+        background: white;
+        color: var(--green);
+        font-weight: 700;
+        padding: 10px 12px;
+        border-radius: 10px;
+        width: 100%;
+      }
+      .addbtn:hover {
+        background: var(--mint);
+      }
+      .notice {
+        background: #fff8e8;
+        border: 1px solid #f3e5be;
+        color: #826521;
+        border-radius: 12px;
+        padding: 14px;
+        line-height: 1.55;
+        font-size: 12px;
+      }
+      .empty {
+        padding: 35px;
+        text-align: center;
+        color: var(--muted);
+        background: white;
+        border: 1px dashed #ccd7d1;
+        border-radius: 16px;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: #14211db0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 10;
+      }
+      .modal.open {
+        display: flex;
+      }
+      .dialog {
+        width: min(640px, 100%);
+        max-height: 90vh;
+        overflow: auto;
+        background: white;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 24px 80px #0003;
+      }
+      .dialoghead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .dialog h2 {
+        font: 700 21px Manrope;
+        margin: 0 0 14px;
+      }
+      .close {
+        border: 0;
+        background: #f1f4f2;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        font-size: 18px;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+        margin: 12px 0;
+      }
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #54615b;
+      }
+      .field input {
+        border: 1px solid #dce3de;
+        border-radius: 9px;
+        padding: 11px;
+      }
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 9px;
+        margin-top: 18px;
+      }
+      .secondary {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 15px;
+      }
+      .details h2 {
+        font: 700 24px Manrope;
+      }
+      .detailmeta {
+        color: var(--muted);
+        margin: 8px 0 18px;
+      }
+      .chunk {
+        background: #f5f8f6;
+        border-left: 3px solid #7bb19a;
+        padding: 12px 14px;
+        margin: 10px 0;
+        border-radius: 0 9px 9px 0;
+        line-height: 1.6;
+      }
+      .analysis-box {
+        background: #f1f7f3;
+        border: 1px solid #dce9df;
+        border-radius: 12px;
+        padding: 15px;
+        margin: 14px 0;
+        line-height: 1.65;
+      }
+      .analysis-box h3 {
+        margin: 12px 0 5px;
+        font: 700 15px Manrope;
+      }
+      .analysis-box p {
+        margin: 4px 0;
+      }
+      .evidence {
+        border-left: 2px solid #7bb19a;
+        padding: 8px 11px;
+        margin: 8px 0;
+        background: #fff;
+        border-radius: 0 8px 8px 0;
+      }
+      .article-text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.75;
+        max-height: 58vh;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+        background: #fff;
+        margin-top: 14px;
+      }
+      .pager {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .pager button {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--green);
+        padding: 9px 14px;
+        border-radius: 9px;
+        font-weight: 700;
+      }
+      .pager button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .pager span {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: #20352c;
+        color: white;
+        padding: 13px 18px;
+        border-radius: 11px;
+        display: none;
+        z-index: 12;
+      }
+      .toast.show {
+        display: block;
+      }
+      @media (max-width: 850px) {
+        .hero,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          gap: 18px;
+        }
+        .side {
+          grid-template-columns: 1fr 1fr;
+        }
+        .top {
+          padding: 0 18px;
+        }
+        .wrap {
+          padding: 32px 18px 60px;
+        }
+      }
+      @media (max-width: 560px) {
+        .nav button {
+          padding: 9px;
+          font-size: 12px;
+        }
+        .brand {
+          font-size: 15px;
+        }
+        .searchrow {
+          flex-direction: column;
+        }
+        .primary {
+          height: 46px;
+        }
+        .side {
+          grid-template-columns: 1fr;
+        }
+        .paper-top {
+          display: block;
+        }
+        .tag {
+          margin-top: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="top">
+        <div class="brand">
+          <span class="mark">✳</span> Papertrail
+          <span style="font-weight: 500; color: #89948f">Research</span>
+        </div>
+        <nav class="nav">
+          <button class="active" data-view="home">Khám phá</button
+          ><button data-view="library">Kho tài liệu</button>
+        </nav>
+        <div
+          id="accountNav"
+          style="display: flex; gap: 8px; align-items: center"
+        >
+          <button class="secondary" id="loginNav">Đăng nhập</button
+          ><button class="primary" id="registerNav" style="height: 38px">
+            Đăng ký
+          </button>
+        </div>
+      </header>
+      <main class="wrap">
+        <section class="hero">
+          <div>
+            <div class="eyebrow">Research workspace</div>
+            <h1>Tìm nghiên cứu.<br />Hiểu sâu hơn.</h1>
+            <p>
+              Khám phá bài báo trong kho, xem nội dung chính và lần theo nguồn
+              để phát triển hướng nghiên cứu có cơ sở.
+            </p>
+          </div>
+          <div class="hero-note">
+            <strong>Không gian nghiên cứu của bạn</strong>Tài liệu được lưu
+            trong kho riêng. Phân tích AI là gợi ý tham khảo và cần đối chiếu
+            với bài gốc.
+          </div>
+        </section>
+        <section class="searchbox">
+          <label for="query">Bạn đang muốn tìm hiểu điều gì?</label>
+          <div class="searchrow">
+            <input
+              id="query"
+              placeholder="Ví dụ: ứng dụng blockchain trong điện toán đám mây và IoT"
+            /><button class="primary" id="searchBtn">
+              ⌕ &nbsp;Tìm bài liên quan
+            </button>
+          </div>
+          <p class="small">
+            BGE-M3 tạo vector truy vấn trên Colab; API tại máy bạn xếp hạng các
+            đoạn trong SQL Server. Cần giữ Colab và tunnel hoạt động khi tìm.
+          </p>
+        </section>
+        <div class="grid">
+          <section>
+            <div class="sectionhead">
+              <h2 id="listTitle">Tài liệu trong kho</h2>
+              <span class="count" id="count">Đang tải…</span>
+            </div>
+            <div class="paperlist" id="papers"></div>
+          </section>
+          <aside class="side">
+            <div class="card">
+              <h3>Tổng quan kho</h3>
+              <div class="metric">
+                <span>Bài báo</span><b id="paperCount">—</b>
+              </div>
+              <div class="metric">
+                <span>Trạng thái API</span><b id="apiStatus">Đang kiểm tra</b>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Thêm tài liệu</h3>
+              <p class="small" style="line-height: 1.6; margin: 0 0 14px">
+                Đăng ký thông tin bài báo vào kho. Tải PDF và xử lý tự động sẽ
+                được nối ở bước sau.
+              </p>
+              <button class="addbtn" id="addBtn">
+                ＋ &nbsp;Thêm metadata bài báo
+              </button>
+            </div>
+            <div class="notice">
+              Bảng và biểu đồ trong PDF có thể trích xuất sai cấu trúc. Hãy xác
+              minh số liệu trực tiếp trên tài liệu gốc.
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <div class="modal" id="addModal">
+      <form class="dialog" id="addForm">
+        <div class="dialoghead">
+          <h2>Thêm bài báo vào kho</h2>
+          <button type="button" class="close" data-close>×</button>
+        </div>
+        <div class="field">
+          <label>Tiêu đề *</label
+          ><input
+            name="title"
+            required
+            maxlength="500"
+            placeholder="Tên bài báo"
+          />
+        </div>
+        <div class="field">
+          <label>Tác giả</label
+          ><input name="authors" maxlength="1000" placeholder="Tên tác giả" />
+        </div>
+        <div class="field">
+          <label>Năm xuất bản</label
+          ><input
+            name="publication_year"
+            type="number"
+            min="1000"
+            max="2200"
+            placeholder="2025"
+          />
+        </div>
+        <div class="field">
+          <label>URL / DOI</label
+          ><input name="source_url" type="url" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label>Tên file PDF (nếu có)</label
+          ><input name="file_name" placeholder="paper.pdf" />
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary" data-close>Hủy</button
+          ><button class="primary" type="submit" style="height: 42px">
+            Lưu bài báo
+          </button>
+        </div>
+      </form>
+    </div>
+    <div class="modal" id="detailModal">
+      <div class="dialog details">
+        <div class="dialoghead">
+          <h2>Chi tiết bài báo</h2>
+          <button class="close" data-close>×</button>
+        </div>
+        <div id="detailBody"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+      const papersEl = document.querySelector("#papers"),
+        toastEl = document.querySelector("#toast");
+      let docs = [],
+        viewItems = [],
+        currentPage = 1;
+      const pageSize = 10;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        setTimeout(() => toastEl.classList.remove("show"), 3000);
+      }
+      function esc(s = "") {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+      async function loadDocs() {
+        try {
+          const [d, h] = await Promise.all([
+            fetch("/documents"),
+            fetch("/health"),
+          ]);
+          if (!d.ok) throw Error("API chưa truy cập được");
+          docs = await d.json();
+          const health = await h.json();
+          document.querySelector("#apiStatus").textContent =
+            health.database_configured ? "Đã kết nối" : "Chưa cấu hình DB";
+          document.querySelector("#paperCount").textContent = docs.length;
+          document.querySelector("#count").textContent =
+            `${docs.length} bài báo`;
+          document.querySelector("#listTitle").textContent = "Kho tài liệu";
+          viewItems = docs;
+          currentPage = 1;
+          renderDocs(viewItems);
+        } catch (e) {
+          document.querySelector("#apiStatus").textContent = "Ngoại tuyến";
+          document.querySelector("#count").textContent = "Không tải được";
+          papersEl.innerHTML = `<div class="empty">${esc(e.message)}. Kiểm tra API tại cổng 8000.</div>`;
+        }
+      }
+      function renderDocs(items) {
+        if (!items.length) {
+          papersEl.innerHTML =
+            '<div class="empty">Kho chưa có bài báo nào.<br>Thêm metadata để bắt đầu xây dựng kho.</div>';
+          document.querySelector("#count").textContent = "0 bài báo";
+          return;
+        }
+        const pages = Math.max(1, Math.ceil(items.length / pageSize));
+        currentPage = Math.min(currentPage, pages);
+        const start = (currentPage - 1) * pageSize,
+          visible = items.slice(start, start + pageSize);
+        document.querySelector("#count").textContent =
+          `${items.length} bài báo`;
+        papersEl.innerHTML =
+          visible
+            .map(
+              (d) =>
+                `<article class="card paper" data-id="${d.id}"><div class="paper-top"><div><h3>${esc(d.title)}</h3><div class="meta">${esc(d.authors || "Chưa có thông tin tác giả")} · ${esc(d.publication_year || "Chưa rõ năm")}</div></div><span class="tag">Đã lưu</span></div><div class="cardfoot"><span>${esc(d.file_name || d.source_url || "Chưa có file/nguồn")}</span><span>Mở chi tiết →</span></div></article>`,
+            )
+            .join("") +
+          `<div class="pager"><button id="prevPage" ${currentPage === 1 ? "disabled" : ""}>← Trước</button><span>Trang ${currentPage} / ${pages}</span><button id="nextPage" ${currentPage === pages ? "disabled" : ""}>Sau →</button></div>`;
+        papersEl
+          .querySelectorAll("[data-id]")
+          .forEach((el) => (el.onclick = () => showDetail(el.dataset.id)));
+        document.querySelector("#prevPage").onclick = () => {
+          if (currentPage > 1) {
+            currentPage--;
+            renderDocs(items);
+          }
+        };
+        document.querySelector("#nextPage").onclick = () => {
+          if (currentPage < pages) {
+            currentPage++;
+            renderDocs(items);
+          }
+        };
+      }
+      async function showDetail(id) {
+        const box = document.querySelector("#detailBody");
+        box.innerHTML = '<p class="small">Đang tải…</p>';
+        document.querySelector("#detailModal").classList.add("open");
+        try {
+          const r = await fetch(`/documents/${id}`);
+          if (!r.ok) throw Error("Không tải được bài báo");
+          const d = await r.json();
+          let fullText = (d.chunks || [])
+            .map((c) => (c.text || "").replace(/\s+/g, " ").trim())
+            .filter(Boolean)
+            .join(" ");
+          const abstractMatch = fullText.match(
+            /\b(?:abstract|tóm tắt)\s*[—–:-]\s*/i,
+          );
+          if (abstractMatch && abstractMatch.index < 1800)
+            fullText = fullText.slice(
+              abstractMatch.index + abstractMatch[0].length,
+            );
+          fullText = fullText.replace(/-\s+(?=[a-z])/g, "");
+          box.innerHTML = `<h2>${esc(d.title)}</h2><div class="detailmeta">${esc(d.authors || "Chưa có tác giả")} · ${esc(d.publication_year || "")} · ${esc(d.file_name || "")}</div><p><b>Nguồn:</b> ${d.source_url ? `<a href="${esc(d.source_url)}" target="_blank" rel="noreferrer">${esc(d.source_url)}</a>` : "Chưa cung cấp"}</p>${d.has_original ? `<p><a class="secondary" style="display:inline-block;margin:8px 0;color:var(--green);text-decoration:none" href="/documents/${d.id}/original" download>↓ Tải PDF gốc</a></p>` : `<p class="small">Chưa lưu PDF gốc trên máy. Xem liên kết nguồn ở trên nếu có.</p>`}<button class="primary" id="analyzeBtn" style="height:42px;margin:4px 0 12px">✦ Phân tích bài báo</button><div id="analysisResult"></div><h3>Nội dung bài báo</h3>${fullText ? `<div class="article-text">${esc(fullText)}</div>` : '<div class="empty">Chưa có nội dung bài báo trong kho.</div>'}`;
+          document.querySelector("#analyzeBtn").onclick = () =>
+            analyzeDocument(id);
+          mountResearchDirections(id);
+          loadSavedAnalysis(id);
+        } catch (e) {
+          box.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+        }
+      }
+      function formatAnalysisValue(
+        value,
+        fallback = "Không tìm thấy trong bài.",
+      ) {
+        if (value === null || value === undefined || value === "")
+          return esc(fallback);
+        if (Array.isArray(value))
+          return value.length
+            ? "<ul>" +
+                value
+                  .map(
+                    (item) =>
+                      "<li>" + formatAnalysisValue(item, fallback) + "</li>",
+                  )
+                  .join("") +
+                "</ul>"
+            : esc(fallback);
+        if (typeof value === "object")
+          return (
+            "<ul>" +
+            Object.entries(value)
+              .map(
+                ([key, item]) =>
+                  "<li><b>" +
+                  esc(key.replace(/[_-]+/g, " ")) +
+                  ":</b> " +
+                  formatAnalysisValue(item, fallback) +
+                  "</li>",
+              )
+              .join("") +
+            "</ul>"
+          );
+        return esc(value);
+      }
+      function renderAnalysis(data) {
+        const out = document.querySelector("#analysisResult"),
+          a = data.result || {};
+        const bulletList = (items) =>
+          Array.isArray(items) && items.length
+            ? "<ul>" +
+              items
+                .map(
+                  (item) =>
+                    "<li>" +
+                    esc(
+                      typeof item === "string" ? item : JSON.stringify(item),
+                    ) +
+                    "</li>",
+                )
+                .join("") +
+              "</ul>"
+            : "<p>Không tìm thấy trong bài.</p>";
+        const evidence =
+          Array.isArray(a.evidence) && a.evidence.length
+            ? a.evidence
+                .map(
+                  (item) =>
+                    '<div class="evidence">' +
+                    formatAnalysisValue(item.claim || item.object_claim, "") +
+                    "<br><i>“" +
+                    formatAnalysisValue(item.quote, "") +
+                    "”</i><br><small>Trang " +
+                    esc(item.page_number ?? "—") +
+                    "</small></div>",
+                )
+                .join("")
+            : "<p>Không có dẫn chứng được trả về.</p>";
+        out.innerHTML =
+          '<section class="analysis-box"><b>Phân tích đã lưu · ' +
+          esc(data.model_name || "Gemini") +
+          "</b>" +
+          "<h3>Tóm tắt</h3>" +
+          formatAnalysisValue(a.summary) +
+          "<h3>Vấn đề nghiên cứu</h3>" +
+          formatAnalysisValue(a.research_problem) +
+          "<h3>Phương pháp</h3>" +
+          formatAnalysisValue(a.method) +
+          "<h3>Đối tượng / dữ liệu</h3>" +
+          formatAnalysisValue(a.data_or_subject) +
+          "<h3>Phát hiện chính</h3>" +
+          bulletList(a.key_findings) +
+          "<h3>Hạn chế</h3>" +
+          bulletList(a.limitations) +
+          "<h3>Liên quan đến câu hỏi nghiên cứu</h3>" +
+          formatAnalysisValue(a.relevance_to_idea, "Chưa có nhận xét.") +
+          "<h3>Dẫn chứng trong bài</h3>" +
+          evidence +
+          '<p class="small">Đã lưu trong cơ sở dữ liệu. Nội dung AI là gợi ý; hãy đối chiếu PDF gốc.</p></section>';
+      }
+      async function loadSavedAnalysis(id) {
+        const out = document.querySelector("#analysisResult");
+        try {
+          const response = await fetch("/documents/" + id + "/analyses");
+          if (!response.ok) throw Error("Không tải được phân tích đã lưu");
+          const rows = await response.json();
+          if (rows.length) {
+            renderAnalysis(rows[0]);
+            document.querySelector("#analyzeBtn").textContent =
+              "✦ Phân tích lại";
+          } else
+            out.innerHTML =
+              '<p class="small">Chưa có phân tích lưu cho bài này. Bấm nút phía trên để phân tích lần đầu.</p>';
+        } catch (error) {
+          out.innerHTML =
+            '<p class="small">Không tải được phân tích đã lưu: ' +
+            esc(error.message) +
+            "</p>";
+        }
+      }
+      async function analyzeDocument(id) {
+        const btn = document.querySelector("#analyzeBtn"),
+          out = document.querySelector("#analysisResult");
+        btn.disabled = true;
+        btn.textContent = "Đang phân tích…";
+        out.innerHTML =
+          '<p class="small">Đang phân tích nội dung bài báo. Có thể mất một lúc.</p>';
+        try {
+          const response = await fetch("/documents/" + id + "/analyze", {
+            method: "POST",
+          });
+          const data = await response.json();
+          if (!response.ok)
+            throw Error(data.detail || "Không phân tích được bài báo");
+          renderAnalysis(data);
+        } catch (error) {
+          out.innerHTML = '<div class="empty">' + esc(error.message) + "</div>";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✦ Phân tích lại";
+        }
+      }
+      document.querySelector("#addBtn").onclick = () =>
+        document.querySelector("#addModal").classList.add("open");
+      document
+        .querySelectorAll("[data-close]")
+        .forEach(
+          (b) =>
+            (b.onclick = () => b.closest(".modal").classList.remove("open")),
+        );
+      document.querySelectorAll(".modal").forEach(
+        (m) =>
+          (m.onclick = (e) => {
+            if (e.target === m) m.classList.remove("open");
+          }),
+      );
+      document.querySelector("#addForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target),
+          body = {
+            title: f.get("title").trim(),
+            authors: f.get("authors").trim() || null,
+            publication_year: f.get("publication_year")
+              ? Number(f.get("publication_year"))
+              : null,
+            source_url: f.get("source_url").trim() || null,
+            doi: null,
+            file_name: f.get("file_name").trim() || null,
+          };
+        try {
+          const r = await fetch("/documents", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await r.json();
+          if (!r.ok) throw Error(data.detail || "Không lưu được");
+          document.querySelector("#addModal").classList.remove("open");
+          e.target.reset();
+          toast("Đã thêm bài báo vào kho");
+          loadDocs();
+        } catch (err) {
+          toast(err.message);
+        }
+      };
+      document.querySelector("#query").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.querySelector("#searchBtn").click();
+      });
+      document.querySelector("#searchBtn").onclick = async () => {
+        const q = document.querySelector("#query").value.trim();
+        if (!q) {
+          toast("Nhập ý tưởng hoặc câu hỏi nghiên cứu trước nhé");
+          return;
+        }
+        const btn = document.querySelector("#searchBtn");
+        btn.disabled = true;
+        btn.textContent = "Đang tìm…";
+        try {
+          const r = await fetch("/search/text", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: q, top_k: null }),
+          });
+          const data = await r.json();
+          if (!r.ok) throw Error(data.detail || "Tìm kiếm thất bại");
+          const bestByDocument = new Map();
+          for (const match of data.results) {
+            if (!bestByDocument.has(match.document.id))
+              bestByDocument.set(match.document.id, match);
+          }
+          const papers = [...bestByDocument.values()];
+          document.querySelector("#listTitle").textContent =
+            "Bài báo liên quan";
+          document.querySelector("#count").textContent =
+            papers.length + " bài báo";
+          if (!papers.length) {
+            papersEl.innerHTML =
+              '<div class="empty">Chưa có bài báo phù hợp trong kho.</div>';
+            return;
+          }
+          currentPage = 1;
+          renderSearchResults(papers, data.search_mode);
+        } catch (e) {
+          toast(e.message);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = "⌕ &nbsp;Tìm bài liên quan";
+        }
+      };
+      function renderSearchResults(papers, mode) {
+        const pages = Math.max(1, Math.ceil(papers.length / pageSize));
+        const start = (currentPage - 1) * pageSize;
+        papersEl.innerHTML =
+          papers
+            .slice(start, start + pageSize)
+            .map(
+              (x, index) =>
+                `<article class="card paper" data-id="${x.document.id}"><div class="paper-top"><div><h3>${esc(x.document.title)}</h3><div class="meta">${esc(x.document.authors || "Chưa có tác giả")} · Trang khớp nhất ${x.page_number || "—"} · ${mode === "text_fallback" ? "Điểm khớp từ khóa" : "Độ tương đồng"} ${Number(x.score).toFixed(3)}</div></div><span class="tag">Bài ${start + index + 1}</span></div><div class="cardfoot"><span>${esc(x.document.publication_year || "Chưa rõ năm")}</span><span>Mở thông tin bài báo →</span></div></article>`,
+            )
+            .join("") +
+          `<div class="pager"><button id="prevPage" ${currentPage === 1 ? "disabled" : ""}>← Trước</button><span>Trang ${currentPage} / ${pages}</span><button id="nextPage" ${currentPage === pages ? "disabled" : ""}>Sau →</button></div>`;
+        papersEl
+          .querySelectorAll("[data-id]")
+          .forEach((el) => (el.onclick = () => showDetail(el.dataset.id)));
+        document.querySelector("#prevPage").onclick = () => {
+          if (currentPage > 1) {
+            currentPage--;
+            renderSearchResults(papers, mode);
+            papersEl.scrollIntoView({ block: "start" });
+          }
+        };
+        document.querySelector("#nextPage").onclick = () => {
+          if (currentPage < pages) {
+            currentPage++;
+            renderSearchResults(papers, mode);
+            papersEl.scrollIntoView({ block: "start" });
+          }
+        };
+      }
+      document.querySelectorAll(".nav button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll(".nav button")
+              .forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            loadDocs();
+            document
+              .querySelector("#papers")
+              .scrollIntoView({ behavior: "smooth", block: "center" });
+          }),
+      );
+    </script>
+    <script src="/ui/account.js?v=6"></script>
+    <script src="/ui/my-documents.js?v=1"></script>
+    <script src="/ui/research-directions.js?v=2"></script>
+  </body>
+</html>

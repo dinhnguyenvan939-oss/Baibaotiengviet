@@ -12,8 +12,9 @@ from app.models import Chunk, Document
 
 load_dotenv(Path(__file__).resolve().parents[2] / '.env')
 
-def search_chunks(db: Session, query_vector: list[float], top_k: int) -> list[tuple[float, Chunk, Document]]:
-    rows = db.execute(select(Chunk, Document).join(Document).where(Chunk.embedding_json.is_not(None))).all()
+def search_chunks(db: Session, query_vector: list[float], top_k: int | None) -> list[tuple[float, Chunk, Document]]:
+    rows = db.execute(select(Chunk, Document).join(Document).where(
+        Document.review_status == 'approved', Chunk.embedding_json.is_not(None))).all()
     query_norm = math.sqrt(sum(value * value for value in query_vector))
     ranked = []
     for chunk, document in rows:
@@ -29,7 +30,12 @@ def search_chunks(db: Session, query_vector: list[float], top_k: int) -> list[tu
         document_id = item[2].id
         if document_id not in best_by_document or item[0] > best_by_document[document_id][0]:
             best_by_document[document_id] = item
-    return sorted(best_by_document.values(), key=lambda item: item[0], reverse=True)[:top_k]
+    results = sorted(best_by_document.values(), key=lambda item: item[0], reverse=True)
+    if top_k is None:
+        # A configurable relevance cutoff keeps unrelated papers out of the full list.
+        minimum = float(os.getenv('SEARCH_MIN_COSINE', '0.50'))
+        return [item for item in results if item[0] >= minimum]
+    return results[:top_k]
 
 
 def _search_terms(value: str) -> set[str]:
@@ -49,10 +55,13 @@ _TERM_EXPANSIONS = {
 }
 
 
-def search_text_chunks(db: Session, query: str, top_k: int) -> list[tuple[float, Chunk, Document]]:
+def search_text_chunks(db: Session, query: str, top_k: int | None) -> list[tuple[float, Chunk, Document]]:
     """Search every stored passage when only some passages have embeddings."""
-    rows = db.execute(select(Chunk, Document).join(Document)).all()
-    query_terms = _search_terms(query)
+    rows = db.execute(select(Chunk, Document).join(Document).where(Document.review_status == 'approved')).all()
+    stop_words = {"the", "a", "an", "of", "and", "in", "for", "on", "to", "is", "what",
+                  "va", "cua", "la", "cac", "nhung", "ve", "trong", "cho", "nao", "gi",
+                  "bai", "bao", "nghien", "cuu", "lien", "quan", "nhu", "the", "mot"}
+    query_terms = _search_terms(query) - stop_words
     expanded_terms = set(query_terms)
     for term in query_terms:
         expanded_terms.update(_TERM_EXPANSIONS.get(term, set()))
@@ -141,36 +150,73 @@ def embed_query(query: str) -> list[float]:
     return vector
 
 
-def analyze_with_qwen(title: str, chunks: list[dict]) -> dict:
-    """Ask the Colab service for a grounded article analysis with chunk citations."""
-    base_url = os.getenv("BGE_COLAB_URL", "").strip().rstrip("/")
-    token = os.getenv("BGE_COLAB_TOKEN", "").strip()
-    if not base_url or not token:
-        raise RuntimeError("Thiếu BGE_COLAB_URL hoặc BGE_COLAB_TOKEN trong .env.")
-    body = json.dumps({"title": title, "chunks": chunks}, ensure_ascii=False).encode("utf-8")
+def analyze_with_gemini(title: str, chunks: list[dict]) -> dict:
+    """Analyze an article with Gemini using only the supplied passages."""
+    source = "\n\n".join(
+        f"[chunk_index={chunk['chunk_index']} page={chunk.get('page_number')}] "
+        f"{str(chunk.get('text', ''))[:1200]}"
+        for chunk in chunks[:8]
+    )
+    prompt = (
+        "Phân tích bài báo khoa học bằng tiếng Việt. Chỉ dựa vào nội dung được cung cấp; "
+        "không suy diễn thông tin ngoài bài. Trả về duy nhất JSON hợp lệ, không markdown, "
+        "với cấu trúc: summary (chuỗi), research_problem (chuỗi), method (chuỗi), "
+        "data_or_subject (chuỗi), key_findings (mảng tối đa 4 chuỗi), limitations "
+        "(mảng tối đa 3 chuỗi), relevance_to_idea (chuỗi), evidence (mảng tối đa 3 object; "
+        "mỗi object gồm claim, quote, chunk_index, page_number). Trích dẫn phải ngắn, "
+        "chép đúng nguyên văn từ đoạn nguồn và ghi đúng trang/chunk. Nếu không thấy thông tin, "
+        "ghi 'Không tìm thấy trong bài.'.\n\n"
+        f"Tiêu đề: {title}\nNội dung theo trang:\n{source}"
+    )
+    result = generate_gemini_json(prompt)
+    if not result.get("summary"):
+        raise RuntimeError("Gemini không trả về bản phân tích hợp lệ.")
+    return result
+
+
+def generate_gemini_json(prompt: str, max_output_tokens: int = 1400) -> dict:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+    if not api_key:
+        raise RuntimeError("Thiếu GEMINI_API_KEY trong file .env.")
+    body = json.dumps({
+        "systemInstruction": {"parts": [{"text": "Bạn là trợ lý phân tích tài liệu nghiên cứu."}]},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": max_output_tokens},
+    }, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
-        f"{base_url}/analyze",
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         data=body,
-        headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}",
-                 "ngrok-skip-browser-warning": "true"},
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=300) as response:
-            result = json.loads(response.read().decode("utf-8"))
+        with urllib.request.urlopen(request, timeout=120) as response:
+            payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
-        if "ERR_NGROK_3200" in body or "is offline" in body:
-            detail = "Tunnel Colab đang offline. Chạy lại cell Colab đầy đủ, rồi cập nhật BGE_COLAB_URL mới trong .env."
+        error_body = exc.read().decode("utf-8", errors="replace")
+        try:
+            provider_message = json.loads(error_body).get("error", {}).get("message")
+        except (json.JSONDecodeError, AttributeError):
+            provider_message = None
+        details = f": {provider_message}" if provider_message else "."
+        if exc.code in (401, 403):
+            hint = " Kiểm tra GEMINI_API_KEY trong .env và quyền API của khóa."
         elif exc.code == 404:
-            detail = "Tunnel còn hoạt động nhưng Colab chưa có endpoint /analyze. Chạy cell Colab có tải Qwen và khai báo endpoint này."
-        elif exc.code == 401:
-            detail = "BGE_COLAB_TOKEN trong .env không khớp với BGE_API_TOKEN trong Colab."
+            hint = f" Model {model} không khả dụng cho khóa này; cập nhật GEMINI_MODEL."
+        elif exc.code == 429:
+            hint = " Gemini đang giới hạn lượt gọi; đợi rồi thử lại."
         else:
-            detail = f"Endpoint Qwen trên Colab trả HTTP {exc.code}."
-        raise RuntimeError(detail) from exc
+            hint = ""
+        raise RuntimeError(f"Gemini trả HTTP {exc.code}{details}{hint}") from exc
     except Exception as exc:
-        raise RuntimeError("Không kết nối được endpoint Qwen trên Colab. Kiểm tra runtime và URL tunnel còn hoạt động.") from exc
-    if not isinstance(result, dict) or not result.get("summary"):
-        raise RuntimeError("Qwen không trả về bản phân tích hợp lệ.")
+        raise RuntimeError(f"Không kết nối được Gemini: {exc}") from exc
+
+    try:
+        result_text = payload["candidates"][0]["content"]["parts"][0]["text"]
+        result = json.loads(result_text)
+    except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+        raise RuntimeError("Gemini không trả về JSON phân tích hợp lệ.") from exc
+    if not isinstance(result, dict):
+        raise RuntimeError("Gemini không trả về JSON hợp lệ.")
     return result

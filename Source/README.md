@@ -1,6 +1,6 @@
 # Papertrail API
 
-FastAPI MVP for a Vietnamese research-paper workspace. It stores paper metadata, page-aware text chunks, and Qwen analyses in SQL Server; the web UI supports library browsing, related-paper search, and paper details.
+FastAPI MVP for a Vietnamese research-paper workspace. It stores paper metadata, page-aware text chunks, and Gemini analyses in SQL Server; the web UI supports library browsing, related-paper search, and paper details.
 
 ## Run locally on Windows
 
@@ -16,7 +16,7 @@ Open <http://127.0.0.1:8000/ui/> for the UI and <http://127.0.0.1:8000/docs> for
 
 - `app/api`: HTTP endpoints.
 - `app/models`, `app/db`: SQLAlchemy models and SQL Server setup.
-- `app/services`: BGE-M3 search and Qwen integration.
+- `app/services`: BGE-M3 search and Gemini analysis integration.
 - `app/static`: web UI.
 - `database`: SQL schema and migration scripts.
 - `scripts`: PDF text extraction and chunk import utilities.
@@ -24,6 +24,6 @@ Open <http://127.0.0.1:8000/ui/> for the UI and <http://127.0.0.1:8000/docs> for
 
 ## Search behavior
 
-When most stored chunks have embeddings, search uses BGE-M3 cosine similarity. Until then, the API falls back to keyword matching over stored titles and chunk text so newly imported papers are still searchable. Colab must stay connected for query embeddings and Qwen analysis.
+When most stored chunks have embeddings, search uses BGE-M3 cosine similarity. Until then, the API falls back to keyword matching over stored titles and chunk text so newly imported papers are still searchable. Colab must stay connected for BGE-M3 query embeddings; Gemini analysis uses the API key configured in `.env`.
 
 Do not commit `.env`, API tokens, private PDFs, or local runtime files.

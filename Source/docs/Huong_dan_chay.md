@@ -1,12 +1,13 @@
 # Hướng dẫn cài đặt và chạy Papertrail
 
-Tài liệu này hướng dẫn chạy API, giao diện và dịch vụ BGE-M3/Qwen trên máy Windows. Các lệnh PowerShell được chạy từ thư mục `Source` trong repository.
+Tài liệu này hướng dẫn chạy API và giao diện trên máy Windows, BGE-M3 trên Google Colab và Gemini cho phân tích bài báo. Các lệnh PowerShell được chạy từ thư mục `Source` trong repository.
 
 ## 1. Chuẩn bị
 
 - Python 3.11 trở lên.
 - SQL Server và Microsoft ODBC Driver 18 for SQL Server.
-- Google Colab và tài khoản ngrok nếu cần tìm kiếm bằng BGE-M3 hoặc phân tích bằng Qwen.
+- Google Colab và tài khoản ngrok cho tìm kiếm BGE-M3.
+- Gemini API key tạo trong Google AI Studio cho phân tích bài báo.
 
 Tạo database `BaibaoResearch` trong SQL Server. Có thể chạy `database/schema.sql` bằng SQL Server Management Studio; API cũng tạo các bảng còn thiếu khi khởi động.
 
@@ -28,6 +29,8 @@ Mở `.env`, sửa `DATABASE_URL` cho đúng SQL Server. Ví dụ dùng Windows 
 DATABASE_URL=mssql+pyodbc://@localhost/BaibaoResearch?driver=ODBC+Driver+18+for+SQL+Server&Trusted_Connection=yes&TrustServerCertificate=yes
 BGE_COLAB_URL=
 BGE_COLAB_TOKEN=
+GEMINI_API_KEY=your-google-ai-studio-key
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Không đưa `.env` lên GitHub. `.env.example` chỉ chứa mẫu cấu hình.
@@ -46,7 +49,7 @@ Mở các địa chỉ sau:
 
 `/health` trả `database_configured: true` khi ứng dụng đã cấu hình kết nối database. Nếu `false`, kiểm tra `.env`, ODBC Driver 18 và khởi động lại API.
 
-## 3. Bật BGE-M3 và Qwen trên Google Colab
+## 3. Bật BGE-M3 trên Google Colab
 
 ### Tạo secrets
 
@@ -61,15 +64,15 @@ Bật quyền truy cập notebook cho cả hai secrets. Không dán giá trị t
 
 ### Chạy service
 
-1. Kết nối runtime Colab; GPU giúp Qwen chạy nhanh hơn, còn CPU vẫn chạy được nhưng chậm.
+1. Kết nối runtime Colab; GPU giúp tạo vector nhanh hơn.
 2. Chạy lệnh cài thư viện trong một cell:
 
    ```python
-   %pip install -q FlagEmbedding pyngrok fastapi uvicorn transformers accelerate
+   %pip install -q FlagEmbedding pyngrok fastapi uvicorn
    ```
 
-3. Mở [`colab_embed_analyze_cell.py`](colab_embed_analyze_cell.py), sao chép toàn bộ cell vào notebook và chạy.
-4. Chờ tới khi cell in `Service ready` cùng URL HTTPS. Giữ cell và runtime hoạt động khi dùng tính năng tìm kiếm/phân tích.
+3. Mở [`colab_embed_analyze_cell.py`](colab_embed_analyze_cell.py), sao chép toàn bộ cell vào notebook và chạy. Cell này chỉ chạy BGE-M3; Gemini không chạy trong Colab.
+4. Chờ tới khi cell in `BGE-M3 search service ready` cùng URL HTTPS. Giữ cell và runtime hoạt động khi tìm kiếm cần vector truy vấn.
 5. Trong `.env` local, điền URL vừa in và đặt `BGE_COLAB_TOKEN` bằng đúng giá trị của secret `BGE_API_TOKEN`:
 
    ```dotenv
@@ -77,9 +80,10 @@ Bật quyền truy cập notebook cho cả hai secrets. Không dán giá trị t
    BGE_COLAB_TOKEN=your-private-shared-token
    ```
 
-6. Khởi động lại Uvicorn. Nếu URL đổi sau khi khởi động runtime Colab mới, cập nhật `.env` rồi khởi động lại API.
+6. Tạo biến `GEMINI_API_KEY` trong `.env` bằng khóa Google AI Studio. Mặc định dùng `GEMINI_MODEL=gemini-3.5-flash-lite`.
+7. Khởi động lại Uvicorn. Nếu URL đổi sau khi khởi động runtime Colab mới, cập nhật `.env` rồi khởi động lại API.
 
-Kiểm tra URL Colab bằng endpoint `/health` do cell cung cấp. Cell phải có cả `/embed` và `/analyze`; cell chỉ chạy BGE-M3 sẽ không hỗ trợ nút phân tích Qwen.
+Kiểm tra URL Colab bằng endpoint `/health` do cell cung cấp. Cell chỉ cần `/embed`; phân tích bài báo gọi Gemini trực tiếp từ API local.
 
 ## 4. Thêm bài báo và nội dung
 
@@ -104,10 +108,10 @@ Thay `123` bằng ID metadata đã tạo. Script dừng nếu tài liệu đã c
 - Tìm kiếm văn bản gọi BGE-M3 trên Colab rồi xếp hạng các bài có vector.
 - Nếu tỷ lệ chunks có vector trong kho còn thấp, API tự chuyển sang tìm theo từ khóa trên văn bản và tiêu đề của toàn kho. Kết quả được ghi nhãn **Điểm khớp từ khóa**.
 - Khi vector đã có cho phần lớn chunks, tìm kiếm dùng cosine similarity và giao diện ghi **Độ tương đồng**.
-- Trong chi tiết bài báo, nút phân tích gửi nội dung và số trang sang Qwen trên Colab; kết quả được lưu lại trong SQL Server để mở lại không cần phân tích lần nữa.
+- Trong chi tiết bài báo, nút phân tích gửi tối đa 8 đoạn đã lưu sang Gemini; kết quả được lưu trong SQL Server để mở lại không cần phân tích lần nữa.
 - Kho tài liệu hiển thị 10 bài mỗi trang.
 
-Tìm kiếm và phân tích cần runtime Colab cùng tunnel còn hoạt động. Đóng runtime sẽ làm hai chức năng này tạm thời không gọi được; API local và dữ liệu SQL Server vẫn nằm trên máy.
+Tìm kiếm vector cần runtime Colab cùng tunnel còn hoạt động. Phân tích Gemini cần kết nối Internet và `GEMINI_API_KEY`, không phụ thuộc Colab; API local và dữ liệu SQL Server vẫn nằm trên máy.
 
 ## 6. Xử lý lỗi thường gặp
 
@@ -116,7 +120,8 @@ Tìm kiếm và phân tích cần runtime Colab cùng tunnel còn hoạt động
 | `database_configured: false` hoặc lỗi kết nối SQL Server | Kiểm tra `DATABASE_URL`, database name, ODBC Driver 18 và quyền SQL Server. |
 | Thiếu `BGE_COLAB_URL` hoặc `BGE_COLAB_TOKEN` | Điền hai biến trong `.env`; token phải trùng với `BGE_API_TOKEN` của Colab. |
 | Tunnel Colab offline | Chạy lại cell dịch vụ, chép URL mới vào `.env`, rồi khởi động lại Uvicorn. |
-| HTTP 404 ở `/analyze` | Notebook đang chạy cell không có endpoint Qwen; chạy cell đầy đủ trong `docs/colab_embed_analyze_cell.py`. |
+| Gemini HTTP 401/403 | Kiểm tra `GEMINI_API_KEY` trong `.env` và quyền của khóa Google AI Studio. |
+| Gemini HTTP 404 | Model cấu hình không khả dụng cho khóa; sửa `GEMINI_MODEL` trong `.env`. |
 | Trang UI chưa cập nhật sau khi sửa code | Tải lại mạnh bằng `Ctrl+F5`; khi cần, dừng Uvicorn bằng `Ctrl+C` rồi chạy lại lệnh ở mục 2. |
 | Tiếng Việt bị lỗi dấu trong dữ liệu cũ | Kiểm tra migration `database/migrations/001_unicode_text.sql` và kiểu cột Unicode trong SQL Server. |
 

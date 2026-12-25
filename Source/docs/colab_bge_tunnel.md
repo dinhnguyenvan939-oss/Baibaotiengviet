@@ -1,8 +1,8 @@
-# BGE-M3 và Qwen trên Colab, dùng từ giao diện local
+# BGE-M3 trên Colab, dùng từ giao diện local
 
 Luồng tìm kiếm: giao diện gửi truy vấn tới FastAPI local → FastAPI gọi /embed trên Colab qua HTTPS tunnel và Bearer token → Colab trả vector → FastAPI xếp hạng cosine với embedding trong SQL Server.
 
-Luồng phân tích: giao diện chọn bài → API gửi chunks có số trang sang /analyze → Qwen trả tóm tắt, mục tiêu, phương pháp, phát hiện và dẫn chứng theo chunk → API lưu kết quả trong SQL Server. Tunnel chỉ mở dịch vụ Colab, không mở SQL Server/API local ra Internet.
+Luồng tìm kiếm: API local gửi câu hỏi tới endpoint `/embed` trên Colab để lấy vector BGE-M3, sau đó xếp hạng chunks trong SQL Server. Phân tích bài báo gọi Gemini trực tiếp từ API local, không đi qua Colab. Tunnel chỉ mở dịch vụ embedding, không mở SQL Server/API local ra Internet.
 
 ## Token dùng chung
 
@@ -17,7 +17,7 @@ Chạy cell cài thư viện:
 
     %pip install -q FlagEmbedding pyngrok fastapi uvicorn transformers accelerate
 
-Nếu có quota, chọn Runtime → Change runtime type → T4 GPU. Trên CPU, cell dùng Qwen 0.5B để giảm bộ nhớ; trên GPU dùng Qwen 3B.
+Nếu có quota, chọn Runtime → Change runtime type → T4 GPU để tạo embedding nhanh hơn. Cell Colab chỉ tải BGE-M3; Gemini được gọi từ app local bằng `GEMINI_API_KEY` trong `.env`.
 
 Mở [`colab_embed_analyze_cell.py`](colab_embed_analyze_cell.py), sao chép toàn bộ nội dung vào **một cell Colab** rồi chạy. Cell này mở cả `/embed` và `/analyze`, tự chọn cổng trống và dùng cấu hình ngrok riêng để tránh lỗi “Authtoken already set”. Cell embed-only cũ không có `/analyze`, nên sẽ trả HTTP 404 khi bấm phân tích.
 

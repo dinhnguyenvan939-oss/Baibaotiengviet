@@ -5,11 +5,23 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.models import Analysis, Chunk, Document, SearchQuery, SearchResult
+from app.api.uploads import original_pdf
+from app.api.auth import current_user
+from app.models.user import User
+from app.models import Analysis, Chunk, Document, SearchQuery, SearchResult, ResearchSuggestion
+from app.services.research_directions import suggest_directions
+from pydantic import BaseModel, Field
 from app.schemas import AnalysisCreate, ChunkBatch, DocumentCreate, SearchRequest, TextSearchRequest
-from app.services.semantic_search import analyze_with_qwen, embed_query, search_chunks, search_text_chunks
+from app.services.semantic_search import analyze_with_gemini, embed_query, search_chunks, search_text_chunks
 
 router = APIRouter()
+
+
+def approved_document(db: Session, document_id: int) -> Document:
+    doc = db.get(Document, document_id)
+    if doc is None or doc.review_status != 'approved':
+        raise HTTPException(404, 'Không tìm thấy bài báo')
+    return doc
 
 
 def serialize_document(doc: Document, chunk_count: int | None = None) -> dict:
@@ -28,8 +40,8 @@ def health():
 
 
 @router.post("/documents", status_code=status.HTTP_201_CREATED)
-def create_document(payload: DocumentCreate, db: Session = Depends(get_db)):
-    doc = Document(**payload.model_dump(mode="json"))
+def create_document(payload: DocumentCreate, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    doc = Document(**payload.model_dump(mode="json"), uploaded_by=user.id)
     db.add(doc)
     db.commit()
     db.refresh(doc)
@@ -42,25 +54,24 @@ def list_documents(db: Session = Depends(get_db)):
                    .where(Chunk.document_id == Document.id)
                    .correlate(Document)
                    .scalar_subquery())
-    rows = db.execute(select(Document, chunk_count).order_by(Document.id.desc())).all()
+    rows = db.execute(select(Document, chunk_count).where(Document.review_status == 'approved').order_by(Document.id.desc())).all()
     return [serialize_document(doc, int(count)) for doc, count in rows]
 
 
 @router.get("/documents/{document_id}")
 def get_document(document_id: int, db: Session = Depends(get_db)):
-    doc = db.get(Document, document_id)
-    if doc is None:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
-    return {**serialize_document(doc), "chunks": [
+    doc = approved_document(db, document_id)
+    return {**serialize_document(doc), "has_original": original_pdf(doc) is not None, "chunks": [
         {"id": chunk.id, "chunk_index": chunk.chunk_index, "page_number": chunk.page_number, "text": chunk.text}
         for chunk in sorted(doc.chunks, key=lambda item: item.chunk_index)
     ]}
 
 
 @router.post("/documents/{document_id}/chunks", status_code=status.HTTP_201_CREATED)
-def add_chunks(document_id: int, payload: ChunkBatch, db: Session = Depends(get_db)):
-    if db.get(Document, document_id) is None:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
+def add_chunks(document_id: int, payload: ChunkBatch, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    doc = approved_document(db, document_id)
+    if user.role != 'admin' and doc.uploaded_by != user.id:
+        raise HTTPException(403, 'Bạn không có quyền sửa tài liệu này')
     vectors = [chunk.embedding for chunk in payload.chunks if chunk.embedding is not None]
     if vectors and (len(vectors) != len(payload.chunks) or len({len(vector) for vector in vectors}) != 1):
         raise HTTPException(status_code=422, detail="Các chunk phải có vector cùng kích thước hoặc đều không có vector")
@@ -74,19 +85,22 @@ def add_chunks(document_id: int, payload: ChunkBatch, db: Session = Depends(get_
 
 @router.post("/search/text")
 def semantic_search_text(payload: TextSearchRequest, db: Session = Depends(get_db)):
-    try:
-        vector = embed_query(payload.query)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-    total_chunks = db.scalar(select(func.count(Chunk.id))) or 0
+    total_chunks = db.scalar(select(func.count(Chunk.id)).join(Document).where(Document.review_status == 'approved')) or 0
     vector_chunks = db.scalar(
-        select(func.count(Chunk.id)).where(Chunk.embedding_json.is_not(None))
+        select(func.count(Chunk.id)).join(Document).where(Document.review_status == 'approved', Chunk.embedding_json.is_not(None))
     ) or 0
-    # Newly imported papers may not have vectors yet. Search their stored text
-    # so the library does not appear to return only the few indexed papers.
-    use_text_fallback = total_chunks > 0 and vector_chunks / total_chunks < 0.75
-    ranked = (search_text_chunks(db, payload.query, payload.top_k) if use_text_fallback
-              else search_chunks(db, vector, payload.top_k))
+    # Include all stored passages when any paper still lacks embeddings.
+    use_text_fallback = vector_chunks < total_chunks
+    if use_text_fallback:
+        ranked = search_text_chunks(db, payload.query, payload.top_k)
+    elif total_chunks:
+        try:
+            vector = embed_query(payload.query)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        ranked = search_chunks(db, vector, payload.top_k)
+    else:
+        ranked = []
     search = SearchQuery(query_text=payload.query)
     db.add(search)
     db.flush()
@@ -119,8 +133,7 @@ def semantic_search(payload: SearchRequest, db: Session = Depends(get_db)):
 
 @router.post("/documents/{document_id}/analyses", status_code=status.HTTP_201_CREATED)
 def save_analysis(document_id: int, payload: AnalysisCreate, db: Session = Depends(get_db)):
-    if db.get(Document, document_id) is None:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
+    approved_document(db, document_id)
     analysis = Analysis(document_id=document_id, model_name=payload.model_name,
                         result_json=json.dumps(payload.result, ensure_ascii=False))
     db.add(analysis)
@@ -132,8 +145,7 @@ def save_analysis(document_id: int, payload: AnalysisCreate, db: Session = Depen
 
 @router.get("/documents/{document_id}/analyses")
 def list_analyses(document_id: int, db: Session = Depends(get_db)):
-    if db.get(Document, document_id) is None:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
+    approved_document(db, document_id)
     rows = db.scalars(select(Analysis).where(Analysis.document_id == document_id).order_by(Analysis.id.desc()))
     return [{"id": row.id, "model_name": row.model_name, "result": json.loads(row.result_json),
              "created_at": row.created_at} for row in rows]
@@ -141,9 +153,7 @@ def list_analyses(document_id: int, db: Session = Depends(get_db)):
 
 @router.post("/documents/{document_id}/analyze", status_code=status.HTTP_201_CREATED)
 def analyze_document(document_id: int, db: Session = Depends(get_db)):
-    doc = db.get(Document, document_id)
-    if doc is None:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
+    doc = approved_document(db, document_id)
     chunks = sorted(doc.chunks, key=lambda item: item.chunk_index)
     if not chunks:
         raise HTTPException(status_code=409, detail="Bài báo chưa có nội dung chunks để phân tích")
@@ -157,12 +167,55 @@ def analyze_document(document_id: int, db: Session = Depends(get_db)):
                "text": chunks[index].text[:1000]}
               for index in sample_indices]
     try:
-        result = analyze_with_qwen(doc.title, source)
+        result = analyze_with_gemini(doc.title, source)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    analysis = Analysis(document_id=doc.id, model_name="Qwen (Colab)", result_json=json.dumps(result, ensure_ascii=False))
+    analysis = Analysis(document_id=doc.id, model_name="Gemini", result_json=json.dumps(result, ensure_ascii=False))
     db.add(analysis)
     db.commit()
     db.refresh(analysis)
     return {"id": analysis.id, "document_id": doc.id, "model_name": analysis.model_name,
             "result": result, "created_at": analysis.created_at}
+
+
+class ResearchRequest(BaseModel):
+    focus: str = Field(default='', max_length=500)
+    refresh: bool = False
+
+
+def serialize_suggestion(row: ResearchSuggestion) -> dict:
+    return {'id': row.id, 'focus': row.focus, 'result': json.loads(row.result_json),
+            'created_at': row.created_at}
+
+
+@router.get('/documents/{document_id}/research-directions')
+def get_research_directions(document_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    approved_document(db, document_id)
+    row = db.scalar(select(ResearchSuggestion).where(
+        ResearchSuggestion.document_id == document_id, ResearchSuggestion.user_id == user.id
+    ).order_by(ResearchSuggestion.id.desc()).limit(1))
+    return serialize_suggestion(row) if row else None
+
+
+@router.post('/documents/{document_id}/research-directions')
+def create_research_directions(document_id: int, payload: ResearchRequest,
+                               user: User = Depends(current_user), db: Session = Depends(get_db)):
+    doc = approved_document(db, document_id)
+    focus = payload.focus.strip()
+    if not payload.refresh:
+        saved = db.scalar(select(ResearchSuggestion).where(
+            ResearchSuggestion.document_id == document_id, ResearchSuggestion.user_id == user.id,
+            ResearchSuggestion.focus == focus
+        ).order_by(ResearchSuggestion.id.desc()).limit(1))
+        if saved:
+            return serialize_suggestion(saved)
+    try:
+        result = suggest_directions(db, doc, focus)
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    row = ResearchSuggestion(document_id=document_id, user_id=user.id, focus=focus,
+                             result_json=json.dumps(result, ensure_ascii=False))
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return serialize_suggestion(row)
