@@ -110,9 +110,10 @@ fileField.innerHTML = `<label for="pdfFile">Chọn tài liệu PDF (tối đa 30
 addForm.querySelector('.dialoghead').after(fileField);
 document.querySelector('#addBtn').textContent = '＋ Tải PDF / thêm bài báo';
 document.querySelector('#addBtn').previousElementSibling.textContent = 'Chọn PDF để tự trích nội dung và lưu vào kho, hoặc nhập thông tin bài báo.';
+//Thêm bài báo
 addForm.onsubmit = async e => {
   e.preventDefault();
-  const f = new FormData(addForm), file = document.querySelector('#pdfFile').files[0];
+  const f = new FormData(addForm), file = document.querySelector('#pdfFile').files[0];//
   const button = addForm.querySelector('[type=submit]'); button.disabled = true;
   try {
     let r;
@@ -120,7 +121,8 @@ addForm.onsubmit = async e => {
       const params = new URLSearchParams({file_name:file.name,title:f.get('title').trim(),authors:f.get('authors').trim()});
       if (f.get('publication_year')) params.set('publication_year', f.get('publication_year'));
       if (f.get('source_url').trim()) params.set('source_url', f.get('source_url').trim());
-      r = await fetch('/documents/upload?' + params, {method:'POST',headers:{'Content-Type':'application/pdf'},body:file});
+      //Khi có PDF, giao diện gửi file lên máy chủ ở dòng này, máy chủ sẽ trích xuất nội dung và lưu vào kho
+      r = await fetch('/documents/upload?' + params, {method:'POST',headers:{'Content-Type':'application/pdf'},body:file});//
     } else {
       r = await fetch('/documents', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         title:f.get('title').trim(),authors:f.get('authors').trim()||null,

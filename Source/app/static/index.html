@@ -756,8 +756,10 @@
             );
           fullText = fullText.replace(/-\s+(?=[a-z])/g, "");
           box.innerHTML = `<h2>${esc(d.title)}</h2><div class="detailmeta">${esc(d.authors || "Chưa có tác giả")} · ${esc(d.publication_year || "")} · ${esc(d.file_name || "")}</div><p><b>Nguồn:</b> ${d.source_url ? `<a href="${esc(d.source_url)}" target="_blank" rel="noreferrer">${esc(d.source_url)}</a>` : "Chưa cung cấp"}</p>${d.has_original ? `<p><a class="secondary" style="display:inline-block;margin:8px 0;color:var(--green);text-decoration:none" href="/documents/${d.id}/original" download>↓ Tải PDF gốc</a></p>` : `<p class="small">Chưa lưu PDF gốc trên máy. Xem liên kết nguồn ở trên nếu có.</p>`}<button class="primary" id="analyzeBtn" style="height:42px;margin:4px 0 12px">✦ Phân tích bài báo</button><div id="analysisResult"></div><h3>Nội dung bài báo</h3>${fullText ? `<div class="article-text">${esc(fullText)}</div>` : '<div class="empty">Chưa có nội dung bài báo trong kho.</div>'}`;
+          //
           document.querySelector("#analyzeBtn").onclick = () =>
             analyzeDocument(id);
+            //
           mountResearchDirections(id);
           loadSavedAnalysis(id);
         } catch (e) {
